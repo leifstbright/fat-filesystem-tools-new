@@ -69,7 +69,9 @@ int main(int argc, char *argv[]){
 
         if (entry == 0x00000000)
             free_count++;
-        // missing reserve count
+        else if(entry ==0x00000001){
+            reserved_count++;
+        }
         else
             allocated_count++;
     }
