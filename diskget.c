@@ -55,7 +55,7 @@ uint32_t *load_fat(FILE *fp, struct Superblock *sb){
 
 }
 
-
+/* Read superblock from fs into struct */
 int read_sb(FILE *fp, struct Superblock *sb){
     if (fread(sb, 1, sizeof(*sb), fp) != sizeof(*sb)){
         return -1;
@@ -70,6 +70,7 @@ int read_sb(FILE *fp, struct Superblock *sb){
 
 }
 
+/* tokenize directory path to be readable*/
 char **tokenize_path(char *path, int *count){
     char *temp = strdup(path);
 
@@ -99,6 +100,7 @@ char **tokenize_path(char *path, int *count){
 
 }
 
+/* Find entry in fs and copy to struct */
 int find(FILE *fp, uint32_t start_block, uint32_t dir_blocks, uint16_t block_size,
         const char *name, struct Directory *next)
 {
@@ -117,7 +119,6 @@ int find(FILE *fp, uint32_t start_block, uint32_t dir_blocks, uint16_t block_siz
 
         d.filename[30] = '\0';
         
-        printf("DEBUG: entry '%s' status = 0x%02X\n", d.filename, d.status);
         if (strcmp(d.filename, name) == 0) {
             next->status = d.status;
             strcpy(next->filename, d.filename);
@@ -139,7 +140,6 @@ int main(int argc, char *argv[]) {
     }
 
     char *disk_image = argv[1];
-    //char *path = argv[2];
     char *output = argv[3];
 
     FILE *fp = fopen(disk_image, "r");
@@ -162,7 +162,8 @@ int main(int argc, char *argv[]) {
     char **split_path = tokenize_path(argv[2], &path_elements);
 
     struct Directory target;
-
+    
+    // check if path is valid
     for(int i = 0; i < path_elements; i++){
         if((find(fp, current_start, current_size, 
 sb.block_size, split_path[i], &target) != 0)){
@@ -212,9 +213,7 @@ sb.block_size, split_path[i], &target) != 0)){
     if (!out){
         perror("Error opening output file");
     }
-        
-
-    //uint32_t block = target.start_block;
+    
     uint32_t remaining = target.file_size;
     uint16_t block_size = sb.block_size;
 
