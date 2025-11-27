@@ -84,28 +84,30 @@ int list_directory(FILE *fp,
 
         uint32_t offset = (start_block + b) * block_size;
 
-        if (fseek(fp, offset, SEEK_SET) != 0)
+        if (fseek(fp, offset, SEEK_SET) != 0) {
             return 1;
+        }
 
         uint8_t block[4096];
-        if (fread(block, 1, block_size, fp) != block_size)
+        if (fread(block, 1, block_size, fp) != block_size) {
             return 1;
+        }
 
         uint32_t entries = block_size / sizeof(struct Directory);
         struct Directory *dir_entry = (struct Directory *)block;
 
         for (uint32_t i = 0; i < entries; i++) {
 
-            if ((dir_entry[i].status & 0x01) == 0){
+            if ((dir_entry[i].status & 0x01) == 0) {
                 continue;
             }
 
             char type;
-            if (dir_entry[i].status & 0x04){
-                type = 'F';
-            }else{
+            if (dir_entry[i].status & 0x04) {
                 type = 'D';
-            }   
+            } else {
+                type = 'F';
+            }
 
             dir_entry[i].filename[30] = '\0';
 
@@ -135,103 +137,116 @@ int list_directory(FILE *fp,
     return 0;
 }
 
-int find(FILE *fp, uint32_t start_block, uint32_t dir_blocks, uint16_t block_size,
-        const char *name, struct Directory *next)
-{
-    uint32_t offset = start_block * block_size;
-    uint32_t total_entries = (dir_blocks * block_size) / sizeof(struct Directory);
 
-    if (fseek(fp, offset, SEEK_SET) != 0){
-        return 1;
+/* find a single name within a directory */
+int find(FILE *fp,
+         uint32_t start_block,
+         uint32_t dir_blocks,
+         uint16_t block_size,
+         const char *name,
+         struct Directory *next)
+{
+    uint32_t total_entries = (dir_blocks * block_size) /
+                             sizeof(struct Directory);
+
+    uint32_t offset = start_block * block_size;
+
+    if (fseek(fp, offset, SEEK_SET) != 0) {
+        return 0;
     }
 
     for (uint32_t i = 0; i < total_entries; i++) {
+
         struct Directory d;
-        if (fread(&d, 1, sizeof(d), fp) != sizeof(d)){
-            return 1;
+
+        if (fread(&d, 1, sizeof(d), fp) != sizeof(d)) {
+            return 0;
         }
-        if ((d.status & 0x01) == 0){
+
+        if ((d.status & 0x01) == 0) {
             continue;
         }
 
         d.filename[30] = '\0';
 
         if (strcmp(d.filename, name) == 0) {
-            next->status = d.status;
-            strcpy(next->filename, d.filename);
-            next->start_block = ntohl(d.start_block);
-            next->num_blocks = ntohl(d.num_blocks);
-            next->file_size = ntohl(d.file_size);
-            memcpy(next->time_created, d.time_created, 7);
-            return 0;
+            memcpy(next, &d, sizeof(struct Directory));
+            next->num_blocks = ntohl(next->num_blocks);
+            next->file_size = ntohl(next->file_size);
+            next->start_block = ntohl(next->start_block);
+            return 1;
         }
     }
 
-    return 1;
+    return 0;
 }
 
-int main(int argc, char *argv[]) {
-    //char *path;
-    char *disk_image = argv[2];
-    if(argc > 3 || argc == 1){
-        fprintf(stderr, "Invalid argument count");
+
+/* main */
+int main(int argc, char *argv[])
+{
+    if (argc < 2 || argc > 3) {
+        fprintf(stderr, "Invalid argument count\n");
         return 1;
     }
+
+    char *disk_image = argv[1];
 
     FILE *fp = fopen(disk_image, "r");
-    if(!fp){
-        perror("Error opening disk image");
+    if (!fp) {
+        fprintf(stderr, "File system image not found.\n");
         return 1;
     }
 
+    /* read superblock */
     struct Superblock sb;
-    if (read_sb(fp, &sb) != 0){
-        fprintf(stderr, "Error reading superblock");
+    if (fread(&sb, 1, sizeof(sb), fp) != sizeof(sb)) {
         fclose(fp);
         return 1;
     }
-    if(argc == 2){
+
+    sb.block_size = ntohs(sb.block_size);
+    sb.root_start = ntohl(sb.root_start);
+    sb.root_size = ntohl(sb.root_size);
+
+    /* no path: list root */
+    if (argc == 2 || strcmp(argv[2], "/") == 0) {
         list_directory(fp, sb.root_start, sb.root_size, sb.block_size);
         fclose(fp);
         return 0;
     }
-    else if(strcmp(argv[2],"/") == 0){
-        list_directory(fp, sb.root_start, sb.root_size, sb.block_size);
-        fclose(fp);
-        return 0;
-    }
+
+
+    /* path given */
+    int path_elements = 0;
+    char **split_path = tokenize_path(argv[2], &path_elements);
 
     uint32_t current_start = sb.root_start;
     uint32_t current_size = sb.root_size;
 
-    int path_elements = 0;
-    char **split_path = tokenize_path(argv[2], &path_elements);
-
     struct Directory target;
 
-    for(int i = 0; i < path_elements; i++){
-        if(find(fp, current_start, current_size, 
-        sb.block_size, split_path[i], &target) == 1){
+    for (int i = 0; i < path_elements; i++) {
+
+        if (!find(fp, current_start, current_size,
+                  sb.block_size, split_path[i], &target)) {
+
             fprintf(stderr, "Pathname not found: %s\n", split_path[i]);
-            for (int j = 0; j < path_elements; j++){
+
+            for (int j = 0; j < path_elements; j++) {
                 free(split_path[j]);
             }
             free(split_path);
-
             fclose(fp);
             return 1;
-
-        
         }
+
         if (!((target.status & 0b00000101) == 0b00000101)) {
             fprintf(stderr, "%s is not a directory\n", split_path[i]);
-
-            for (int j = 0; j < path_elements; j++){
+            for (int j = 0; j < path_elements; j++) {
                 free(split_path[j]);
             }
             free(split_path);
-            
-
             fclose(fp);
             return 1;
         }
@@ -242,12 +257,11 @@ int main(int argc, char *argv[]) {
 
     list_directory(fp, current_start, current_size, sb.block_size);
 
-    for (int j = 0; j < path_elements; j++){
+    for (int j = 0; j < path_elements; j++) {
         free(split_path[j]);
     }
     free(split_path);
 
     fclose(fp);
     return 0;
-
-    }
+}
