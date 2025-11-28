@@ -55,7 +55,7 @@ uint32_t *load_fat(FILE *fp, struct Superblock *sb){
 
 }
 
-/* Read superblock from fs into struct */
+
 int read_sb(FILE *fp, struct Superblock *sb){
     if (fread(sb, 1, sizeof(*sb), fp) != sizeof(*sb)){
         return -1;
@@ -70,7 +70,6 @@ int read_sb(FILE *fp, struct Superblock *sb){
 
 }
 
-/* tokenize directory path to be readable*/
 char **tokenize_path(char *path, int *count){
     char *temp = strdup(path);
 
@@ -100,7 +99,6 @@ char **tokenize_path(char *path, int *count){
 
 }
 
-/* Find entry in fs and copy to struct */
 int find(FILE *fp, uint32_t start_block, uint32_t dir_blocks, uint16_t block_size,
         const char *name, struct Directory *next)
 {
@@ -119,6 +117,7 @@ int find(FILE *fp, uint32_t start_block, uint32_t dir_blocks, uint16_t block_siz
 
         d.filename[30] = '\0';
         
+        //printf("DEBUG: entry '%s' status = 0x%02X\n", d.filename, d.status);
         if (strcmp(d.filename, name) == 0) {
             next->status = d.status;
             strcpy(next->filename, d.filename);
@@ -135,13 +134,12 @@ int find(FILE *fp, uint32_t start_block, uint32_t dir_blocks, uint16_t block_siz
 }
 
 int main(int argc, char *argv[]) {
-    // Check for valid arguments and fs
     if(argc != 4){
         fprintf(stderr, "Invalid argument count");
-        return 1;
     }
 
     char *disk_image = argv[1];
+    //char *path = argv[2];
     char *output = argv[3];
 
     FILE *fp = fopen(disk_image, "r");
@@ -159,87 +157,60 @@ int main(int argc, char *argv[]) {
 
     uint32_t current_start = sb.root_start;
     uint32_t current_size = sb.root_size;
-    
-    // tokenize pathname on "/"
+
     int path_elements = 0;
     char **split_path = tokenize_path(argv[2], &path_elements);
 
-    struct Directory target;
     
-    // Check if single entry found in root directory
-    if (path_elements == 1){
-        if((find(fp, current_start, current_size,
-sb.block_size, split_path[path_elements - 1], &target) != 0)){
-                fprintf(stderr, "Requested file %s not found in /\n", split_path[path_elements - 1]);
-           
-                for (int j = 0; j < path_elements; j++){
-                    free(split_path[j]);
-                }
-                free(split_path);
+    char *dir_path = NULL;
+    char *filename = NULL;
 
-            fclose(fp);
-            return 1;
-            }
+    const char *last = strrchr(argv[2], '/');
+
+    if (last == NULL) {
+        
+        filename = strdup(argv[2]);
+        dir_path = strdup("");   // empty directory
+    } else {
+        
+        filename = strdup(last + 1);
+
+        
+        size_t len = last - argv[2];
+
+        if (len == 0) {
+            
+            dir_path = strdup("/");
+        } else {
+            dir_path = malloc(len + 1);
+            memcpy(dir_path, argv[2], len);
+            dir_path[len] = '\0';
+        }
     }
-    
-    // check if directory valid but file not in directory
+
+    struct Directory target;
+
     for(int i = 0; i < path_elements; i++){
-        if(i == path_elements - 1){
-            if((find(fp, current_start, current_size,
+        if((find(fp, current_start, current_size, 
 sb.block_size, split_path[i], &target) != 0)){
-                fprintf(stderr, "Requested file %s not found in ", split_path[path_elements - 1]);
-                for (int i = 0; i < path_elements - 1; i++) {
-                    fprintf(stderr, "%s", split_path[i]);
-                    if (i < path_elements - 2){
-                        fprintf(stderr, "/");
-                    }
-                }
-
-                fprintf(stderr, "\n");
-                for (int j = 0; j < path_elements; j++){
-                    free(split_path[j]);
-                }
-                free(split_path);
-
-            fclose(fp);
-            return 1;
+            fprintf(stderr, "Requested file %s not found in %s\n", filename, dir_path);
+            for (int j = 0; j < path_elements; j++){
+                free(split_path[j]);
             }
-        }
-        
-        // Check if path is incomplete midway through 
-        if((find(fp, current_start, current_size,
-sb.block_size, split_path[i], &target) != 0)){
-            fprintf(stderr, "Requested file %s not found in ", split_path[path_elements - 1]);
-            for (int i = 0; i < path_elements - 1; i++) {
-                fprintf(stderr, "%s", split_path[i]);
-                if (i < path_elements - 2){
-                    fprintf(stderr, "/");
-                }
-                }
-
-                fprintf(stderr, "\n");
-                for (int j = 0; j < path_elements; j++){
-                    free(split_path[j]);
-                }
-                free(split_path);
+            free(split_path);
 
             fclose(fp);
             return 1;
+
         }
         
-        // Check if last element in path is invalid
+        int is_dir = ((target.status & 0b00000100) == 0b00000100);
+        int is_file = ((target.status & 0b00000010) == 0b00000010);
+        int in_use = ((target.status & 0b00000001) == 0b00000001);
         if(i < path_elements - 1){
-            if((find(fp, current_start, current_size,
-sb.block_size, split_path[i], &target) != 0)){
-                fprintf(stderr, "Requested file %s not found in ", split_path[path_elements - 1]);
-                for (int i = 0; i < path_elements - 1; i++) {
-                    fprintf(stderr, "%s", split_path[i]);
-                    if (i < path_elements - 2){
-                        fprintf(stderr, "/");
-                    }
-                }
+            if (!in_use || !is_dir) {
+                fprintf(stderr, "Requested file %s not found in %s\n", filename, dir_path);
 
-                fprintf(stderr, "\n");
                 for (int j = 0; j < path_elements; j++){
                     free(split_path[j]);
                 }
@@ -247,14 +218,13 @@ sb.block_size, split_path[i], &target) != 0)){
 
                 fclose(fp);
                 return 1;
+            }
+          
         }
 
         current_start = target.start_block;
         current_size = target.num_blocks;
     }
-    }
-
-    // check if last element is a file or directory
     int is_dir = ((target.status & 0b00000100) == 0b00000100);
     int is_file = ((target.status & 0b00000010) == 0b00000010);
     int in_use = ((target.status & 0b00000001) == 0b00000001);
@@ -262,22 +232,22 @@ sb.block_size, split_path[i], &target) != 0)){
         printf("Path to directory not file");
         return 1;    
     }
-    
-    // Valid file found in pathname 
-    // Read FAT for copying file to host
+
     uint32_t *FAT = load_fat(fp, &sb);
 
     FILE *out = fopen(output, "wb");
     if (!out){
         perror("Error opening output file");
+        return 1;
     }
-    
+        
+
+    //uint32_t block = target.start_block;
     uint32_t remaining = target.file_size;
     uint16_t block_size = sb.block_size;
 
     char *buffer = malloc(block_size);
 
-    // Write to output file
     while (current_start != 0xFFFFFFFF) {
         uint32_t offset = current_start * block_size;
 
@@ -300,13 +270,13 @@ sb.block_size, split_path[i], &target) != 0)){
             break;
         }
     }
-    
-    // Free buffers
+
     free(buffer);
     fclose(out);
 
-    for (int j = 0; j < path_elements; j++)
+    for (int j = 0; j < path_elements; j++){
         free(split_path[j]);
+    }
     free(split_path);
     
     free(FAT);
