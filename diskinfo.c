@@ -44,7 +44,7 @@ int main(int argc, char *argv[]){
     uint32_t root_size = ntohl(super_b.root_size);
 
     printf("Super block information:\n");
-    printf("Block Size: %u\n", block_size);
+    printf("Block size: %u\n", block_size);
     printf("Block count: %u\n", fs_size);
     printf("FAT starts: %u\n", FAT_start);
     printf("FAT blocks: %u\n", FAT_size);
