@@ -55,7 +55,7 @@ uint32_t *load_fat(FILE *fp, struct Superblock *sb){
 
 }
 
-
+/* Read super block*/
 int read_sb(FILE *fp, struct Superblock *sb){
     if (fread(sb, 1, sizeof(*sb), fp) != sizeof(*sb)){
         return -1;
@@ -69,7 +69,7 @@ int read_sb(FILE *fp, struct Superblock *sb){
     return 0;
 
 }
-
+/* Tokenize given pathname on "/" */
 char **tokenize_path(char *path, int *count){
     char *temp = strdup(path);
 
@@ -99,6 +99,7 @@ char **tokenize_path(char *path, int *count){
 
 }
 
+/* Find entry in fs and copy to struct */
 int find(FILE *fp, uint32_t start_block, uint32_t dir_blocks, uint16_t block_size,
         const char *name, struct Directory *next)
 {
@@ -140,7 +141,7 @@ int main(int argc, char *argv[]) {
     }
 
     char *disk_image = argv[1];
-    //char *path = argv[2];
+    
     char *output = argv[3];
 
     FILE *fp = fopen(disk_image, "r");
@@ -243,7 +244,7 @@ sb.block_size, split_path[i], &target) != 0)){
     }
         
 
-    //uint32_t block = target.start_block;
+    
     uint32_t remaining = target.file_size;
     uint16_t block_size = sb.block_size;
 

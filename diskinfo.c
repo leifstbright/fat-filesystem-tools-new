@@ -75,7 +75,8 @@ int main(int argc, char *argv[]){
         else
             allocated_count++;
     }
-
+    
+    // print FAT info
     printf("FAT information:\n");
     printf("Free Blocks: %u\n", free_count);
     printf("Reserved Blocks: %u\n", reserved_count);

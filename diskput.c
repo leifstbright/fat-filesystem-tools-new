@@ -437,7 +437,8 @@ int main(int argc, char *argv[]) {
     entry.start_block = first_block;
     entry.num_blocks  = blocks_needed;
     entry.file_size   = (uint32_t)host_size;
-
+    
+    // Format time
     struct stat st;
     if (stat(source_file, &st) == 0) {
         struct tm tm = *localtime(&st.st_ctime);
@@ -477,6 +478,7 @@ int main(int argc, char *argv[]) {
     fclose(fp);
     return 0;
 
+// Jump here on error 
 error_handling:
     if (FAT) free(FAT);
     if (split_path) {

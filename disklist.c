@@ -31,7 +31,7 @@ struct Directory {
 
 
 
-
+/* Read superblock */
 int read_sb(FILE *fp, struct Superblock *sb){
     if (fread(sb, 1, sizeof(*sb), fp) != sizeof(*sb)){
         return -1;
@@ -46,6 +46,7 @@ int read_sb(FILE *fp, struct Superblock *sb){
 
 }
 
+/* Tokenize given pathname on "/" */
 char **tokenize_path(char *path, int *count){
     char *temp = strdup(path);
 
@@ -75,6 +76,7 @@ char **tokenize_path(char *path, int *count){
 
 }
 
+/* List contents of directory */
 int list_directory(FILE *fp,
                    uint32_t start_block,
                    uint32_t dir_blocks,
