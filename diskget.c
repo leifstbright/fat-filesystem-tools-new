@@ -117,7 +117,7 @@ int find(FILE *fp, uint32_t start_block, uint32_t dir_blocks, uint16_t block_siz
 
         d.filename[30] = '\0';
         
-        //printf("DEBUG: entry '%s' status = 0x%02X\n", d.filename, d.status);
+        
         if (strcmp(d.filename, name) == 0) {
             next->status = d.status;
             strcpy(next->filename, d.filename);
@@ -171,7 +171,7 @@ int main(int argc, char *argv[]) {
     if (last == NULL) {
         
         filename = strdup(argv[2]);
-        dir_path = strdup("");   // empty directory
+        dir_path = strdup("/");   // empty directory
     } else {
         
         filename = strdup(last + 1);
