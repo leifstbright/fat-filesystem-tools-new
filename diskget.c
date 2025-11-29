@@ -136,6 +136,7 @@ int find(FILE *fp, uint32_t start_block, uint32_t dir_blocks, uint16_t block_siz
 int main(int argc, char *argv[]) {
     if(argc != 4){
         fprintf(stderr, "Invalid argument count");
+        return 1;
     }
 
     char *disk_image = argv[1];

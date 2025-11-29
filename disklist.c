@@ -126,7 +126,7 @@ int list_directory(FILE *fp,
                      dir_entry[i].time_created[5],
                      dir_entry[i].time_created[6]);
 
-            printf("%c%11u %-30.30s %s\n",
+            printf("%c%10u%30s %s\n",
                    type,
                    filesize,
                    dir_entry[i].filename,
