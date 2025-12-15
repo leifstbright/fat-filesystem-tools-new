@@ -1,0 +1,315 @@
+2025/12/15 13:27:16 [testREADME] Testing README file exists, 0.50
+2025/12/15 13:27:16 [testREADME] README content: 
+P3 Functionality.
+
+Part 1. diskinfo.c functions as expected and test matches example output.
+
+Part 2. disklist.c functions as expected and test matches example output.
+
+Part 3. diskget.c functions as expected and outputs error message correctly. Test works for .txt file as well as cat.jpg picture.
+
+Part 4. Diskput.c correctly writes to disk image and sha1sum shows correct when copied back with diskget.c
+
+
+
+2025/12/15 13:27:16 Do you want to award mark for this test? (y/n or input a floating number between [0, 0.50]): 
+2025/12/15 13:27:18 mark received: y
+2025/12/15 13:27:18 ==== Test name: testREADME, Mark received: (0.50/0.50) , Total: 0.50====
+
+2025/12/15 13:27:19 [testMake] Testing Makefile exists and can compile, 0.50
+2025/12/15 13:27:19 [COMMAND]: /usr/bin/make -C submissions/leifstbright/p3 clean
+2025/12/15 13:27:19 make: Entering directory '/home/clarkzjw/csc360_fall25/marking/p3/a03/submissions/leifstbright/p3'
+rm -f diskinfo disklist diskget diskput *.o
+make: Leaving directory '/home/clarkzjw/csc360_fall25/marking/p3/a03/submissions/leifstbright/p3'
+2025/12/15 13:27:19 [COMMAND]: /usr/bin/make -C submissions/leifstbright/p3
+2025/12/15 13:27:19 make: Entering directory '/home/clarkzjw/csc360_fall25/marking/p3/a03/submissions/leifstbright/p3'
+gcc -Wall -Wextra -std=c11 -o diskinfo diskinfo.c
+gcc -Wall -Wextra -std=c11 -o disklist disklist.c
+gcc -Wall -Wextra -std=c11 -o diskget diskget.c
+diskget.c: In function ‘main’:
+diskget.c:210:13: warning: unused variable ‘is_file’ [-Wunused-variable]
+  210 |         int is_file = ((target.status & 0b00000010) == 0b00000010);
+      |             ^~~~~~~
+diskget.c:230:9: warning: unused variable ‘is_dir’ [-Wunused-variable]
+  230 |     int is_dir = ((target.status & 0b00000100) == 0b00000100);
+      |         ^~~~~~
+gcc -Wall -Wextra -std=c11 -o diskput diskput.c
+make: Leaving directory '/home/clarkzjw/csc360_fall25/marking/p3/a03/submissions/leifstbright/p3'
+2025/12/15 13:27:19 ==== Test name: testMake, Mark received: (0.50/0.50) , Total: 1.00====
+
+2025/12/15 13:27:20 [testDiskinfoOutputFormat] Testing the output of diskinfo follows the expected format, 1.00
+2025/12/15 13:27:20 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img submissions/leifstbright/p3
+2025/12/15 13:27:20 
+2025/12/15 13:27:20 [testDiskinfoOutputFormat] diskinfo expected output: 
+Super block information:
+Block size: 512
+Block count: 6400
+FAT starts: 1
+FAT blocks: 50
+Root directory start: 51
+Root directory blocks: 8
+
+FAT information:
+Free Blocks: 6341
+Reserved Blocks: 49
+Allocated Blocks: 10
+
+2025/12/15 13:27:20 [testDiskinfoOutputFormat] diskinfo actual output:
+2025/12/15 13:27:20 [COMMAND]: ./diskinfo test-1.img
+2025/12/15 13:27:20 
+Super block information:
+Block size: 512
+Block count: 6400
+FAT starts: 1
+FAT blocks: 50
+Root directory start: 51
+Root directory blocks: 8
+
+FAT information:
+Free Blocks: 6341
+Reserved Blocks: 49
+Allocated Blocks: 10
+2025/12/15 13:27:20 Do you want to award mark for this test? (y/n or input a floating number between [0, 1.00]): 
+2025/12/15 13:27:23 mark received: y
+2025/12/15 13:27:23 ==== Test name: testDiskinfoOutputFormat, Mark received: (1.00/1.00) , Total: 2.00====
+
+2025/12/15 13:27:24 [testDiskinfoOutputCorrectness] Testing the output of diskinfo is correct, 1.00
+2025/12/15 13:27:24 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img submissions/leifstbright/p3
+2025/12/15 13:27:24 
+2025/12/15 13:27:24 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img ./reference
+2025/12/15 13:27:24 
+2025/12/15 13:27:24 [testDiskinfoOutputCorrectness]-1, expected output:
+2025/12/15 13:27:24 [COMMAND]: ./diskinfo test-1.img
+2025/12/15 13:27:24 
+Super block information:
+Block size: 512
+Block count: 6400
+FAT starts: 1
+FAT blocks: 50
+Root directory start: 51
+Root directory blocks: 8
+
+FAT information:
+Free Blocks: 6341
+Reserved Blocks: 49
+Allocated Blocks: 10
+2025/12/15 13:27:24 [testDiskinfoOutputCorrectness]-1, actual output:
+2025/12/15 13:27:24 [COMMAND]: ./diskinfo test-1.img
+2025/12/15 13:27:24 
+Super block information:
+Block size: 512
+Block count: 6400
+FAT starts: 1
+FAT blocks: 50
+Root directory start: 51
+Root directory blocks: 8
+
+FAT information:
+Free Blocks: 6341
+Reserved Blocks: 49
+Allocated Blocks: 10
+2025/12/15 13:27:24 [testDiskinfoOutputCorrectness] diskinfo output match, received mark: 0.50
+2025/12/15 13:27:24 [testDiskinfoOutputCorrectness]-2, expected output:
+2025/12/15 13:27:24 [COMMAND]: ./diskinfo test-2.img
+2025/12/15 13:27:24 
+Super block information:
+Block size: 512
+Block count: 6400
+FAT starts: 1
+FAT blocks: 50
+Root directory start: 51
+Root directory blocks: 8
+
+FAT information:
+Free Blocks: 6181
+Reserved Blocks: 49
+Allocated Blocks: 170
+2025/12/15 13:27:24 [testDiskinfoOutputCorrectness]-2, actual output:
+2025/12/15 13:27:24 [COMMAND]: ./diskinfo test-2.img
+2025/12/15 13:27:24 
+Super block information:
+Block size: 512
+Block count: 6400
+FAT starts: 1
+FAT blocks: 50
+Root directory start: 51
+Root directory blocks: 8
+
+FAT information:
+Free Blocks: 6181
+Reserved Blocks: 49
+Allocated Blocks: 170
+2025/12/15 13:27:24 [testDiskinfoOutputCorrectness] diskinfo output match, received mark: 0.50
+2025/12/15 13:27:24 ==== Test name: testDiskinfoOutputCorrectness, Mark received: (1.00/1.00) , Total: 3.00====
+
+2025/12/15 13:27:25 [testDisklistOutputFormat] Testing the output of disklist follows the expected format, 1.00
+2025/12/15 13:27:25 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img submissions/leifstbright/p3
+2025/12/15 13:27:25 
+2025/12/15 13:27:25 [testDisklistOutputFormat] disklist expected output: 
+D          0                              . 2024-11-20 19:57:09
+D          0                        sub_Dir 2024-11-20 19:57:20
+F         16                       test.txt 2024-11-20 19:57:37
+F      31128                        cat.jpg 2024-11-20 19:57:54
+
+2025/12/15 13:27:25 [COMMAND]: ./disklist test-2.img /
+2025/12/15 13:27:25 
+D         0                             . 2024/11/20 19:57:09
+D         0                       sub_Dir 2024/11/20 19:57:20
+F        16                      test.txt 2024/11/20 19:57:37
+F     31128                       cat.jpg 2024/11/20 19:57:54
+2025/12/15 13:27:25 Do you want to award mark for this test? (y/n or input a floating number between [0, 1.00]): 
+2025/12/15 13:27:28 mark received: y
+2025/12/15 13:27:28 ==== Test name: testDisklistOutputFormat, Mark received: (1.00/1.00) , Total: 4.00====
+
+2025/12/15 13:27:29 [testDisklistOutputCorrectness] Testing the output of disklist is correct, 3.00
+2025/12/15 13:27:29 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img submissions/leifstbright/p3
+2025/12/15 13:27:29 
+2025/12/15 13:27:29 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img ./reference
+2025/12/15 13:27:30 
+2025/12/15 13:27:30 [testDisklistOutputCorrectness]-1, expected output:
+2025/12/15 13:27:30 [COMMAND]: ./disklist test-2.img /
+2025/12/15 13:27:30 
+D          0                              . 2024/11/20 19:57:09
+D          0                        sub_Dir 2024/11/20 19:57:20
+F         16                       test.txt 2024/11/20 19:57:37
+F      31128                        cat.jpg 2024/11/20 19:57:54
+2025/12/15 13:27:30 [testDisklistOutputCorrectness]-1, actual output:
+2025/12/15 13:27:30 [COMMAND]: ./disklist test-2.img /
+2025/12/15 13:27:30 
+D         0                             . 2024/11/20 19:57:09
+D         0                       sub_Dir 2024/11/20 19:57:20
+F        16                      test.txt 2024/11/20 19:57:37
+F     31128                       cat.jpg 2024/11/20 19:57:54
+2025/12/15 13:27:30 [testDisklistOutputCorrectness] disklist output not match
+2025/12/15 13:27:30 Do you want to award mark for this test? (y/n or input a floating number between [0, 1.00]): 
+2025/12/15 13:27:34 mark received: y
+2025/12/15 13:27:34 [testDisklistOutputCorrectness]-2, expected output:
+2025/12/15 13:27:34 [COMMAND]: ./disklist test-2.img /sub_Dir
+2025/12/15 13:27:34 
+F      45535                        201.jpg 2024/11/20 19:55:11
+F         16                       test.txt 2024/11/20 19:57:37
+2025/12/15 13:27:34 [testDisklistOutputCorrectness]-2, actual output:
+2025/12/15 13:27:34 [COMMAND]: ./disklist test-2.img /sub_Dir
+2025/12/15 13:27:34 
+F     45535                       201.jpg 2024/11/20 19:55:11
+F        16                      test.txt 2024/11/20 19:57:37
+2025/12/15 13:27:34 [testDisklistOutputCorrectness] disklist output not match
+2025/12/15 13:27:34 Do you want to award mark for this test? (y/n or input a floating number between [0, 1.00]): 
+2025/12/15 13:27:37 mark received: y
+2025/12/15 13:27:37 [testDisklistOutputCorrectness]-3, expected output:
+2025/12/15 13:27:37 [COMMAND]: ./disklist test-2.img /sub_Dir/
+2025/12/15 13:27:37 
+F      45535                        201.jpg 2024/11/20 19:55:11
+F         16                       test.txt 2024/11/20 19:57:37
+2025/12/15 13:27:37 [testDisklistOutputCorrectness]-3, actual output:
+2025/12/15 13:27:37 [COMMAND]: ./disklist test-2.img /sub_Dir/
+2025/12/15 13:27:37 
+F     45535                       201.jpg 2024/11/20 19:55:11
+F        16                      test.txt 2024/11/20 19:57:37
+2025/12/15 13:27:37 [testDisklistOutputCorrectness] disklist output not match
+2025/12/15 13:27:37 Do you want to award mark for this test? (y/n or input a floating number between [0, 1.00]): 
+2025/12/15 13:27:39 mark received: y
+2025/12/15 13:27:39 ==== Test name: testDisklistOutputCorrectness, Mark received: (3.00/3.00) , Total: 7.00====
+
+2025/12/15 13:27:40 [testDiskgetFileNotFound] Testing diskget outputs file not found when the requested file does not exist, 0.50
+2025/12/15 13:27:40 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img submissions/leifstbright/p3
+2025/12/15 13:27:40 
+2025/12/15 13:27:40 [COMMAND]: ./diskget test-2.img /not_exist not_exist.copy
+2025/12/15 13:27:40 
+Requested file not_exist not found in /
+2025/12/15 13:27:40 Do you want to award mark for this test? (y/n or input a floating number between [0, 0.50]): 
+2025/12/15 13:27:42 mark received: y
+2025/12/15 13:27:42 ==== Test name: testDiskgetFileNotFound, Mark received: (0.50/0.50) , Total: 7.50====
+
+2025/12/15 13:27:43 [testDiskget] Testing diskget can copy the requested file to host, 2.00
+2025/12/15 13:27:43 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img submissions/leifstbright/p3
+2025/12/15 13:27:43 
+2025/12/15 13:27:43 [testDiskget]-1, diskget test.txt
+2025/12/15 13:27:43 [COMMAND]: ./diskget test-2.img /test.txt test.txt.copy
+2025/12/15 13:27:43 
+2025/12/15 13:27:43 File test.txt.copy exists
+2025/12/15 13:27:43 [testDiskget]-2, diskget sub_Dir/test.txt
+2025/12/15 13:27:43 [COMMAND]: ./diskget test-2.img /sub_Dir/test.txt sub_Dir_test.txt.copy
+2025/12/15 13:27:43 
+2025/12/15 13:27:43 File sub_Dir_test.txt.copy exists
+2025/12/15 13:27:43 ==== Test name: testDiskget, Mark received: (2.00/2.00) , Total: 9.50====
+
+2025/12/15 13:27:44 [testDiskgetFileSame] Testing diskget can copy the requested file to host and the file is the same as expected, 1.50
+2025/12/15 13:27:44 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img submissions/leifstbright/p3
+2025/12/15 13:27:44 
+2025/12/15 13:27:44 [testDiskgetFileSame]-1, diskget cat.jpg
+2025/12/15 13:27:44 [COMMAND]: ./diskget test-2.img /cat.jpg cat.jpg.copy
+2025/12/15 13:27:44 
+2025/12/15 13:27:44 [testDiskgetFileSame]-1, diskget succeed, sha1sum same: 1ab45bddca25936cd5563b65e9276bee27f5a48f
+2025/12/15 13:27:44 [testDiskgetFileSame]-2, diskget test.txt
+2025/12/15 13:27:44 [COMMAND]: ./diskget test-2.img /test.txt test.txt.copy
+2025/12/15 13:27:44 
+2025/12/15 13:27:44 [testDiskgetFileSame]-2, diskget succeed, sha1sum same: dd9d29a308dc940a9c75f26532debb5e4bf6d6e9
+2025/12/15 13:27:44 [testDiskgetFileSame]-3, diskget sub_Dir/201.jpg
+2025/12/15 13:27:44 [COMMAND]: ./diskget test-2.img /sub_Dir/201.jpg 201.jpg.copy
+2025/12/15 13:27:44 
+2025/12/15 13:27:44 [testDiskgetFileSame]-3, diskget succeed, sha1sum same: 3c2ac88534a837ab138b1d94d26b63c8bc96ed28
+2025/12/15 13:27:44 ==== Test name: testDiskgetFileSame, Mark received: (1.50/1.50) , Total: 11.00====
+
+2025/12/15 13:27:45 [testDiskputFileNotFound] Testing diskput outputs File not found when the requested file does not exist on host, 0.50
+2025/12/15 13:27:45 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img submissions/leifstbright/p3
+2025/12/15 13:27:45 
+2025/12/15 13:27:45 [COMMAND]: ./diskput test-2.img diskput_not_exist /diskput_not_exist
+2025/12/15 13:27:45 
+Source file diskput_not_exist not found.
+2025/12/15 13:27:45 Do you want to award mark for this test? (y/n or input a floating number between [0, 0.50]): 
+2025/12/15 13:27:47 mark received: y
+2025/12/15 13:27:47 ==== Test name: testDiskputFileNotFound, Mark received: (0.50/0.50) , Total: 11.50====
+
+2025/12/15 13:27:48 [testDiskputAndList] Testing diskput can copy the requested file to the image and verify by disklist, 3.00
+2025/12/15 13:27:48 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img submissions/leifstbright/p3
+2025/12/15 13:27:48 
+2025/12/15 13:27:48 [testDiskputAndList] Found Makefile in testDir
+2025/12/15 13:27:48 [testDiskputAndList]-1, diskput Makefile to /diskputTarget
+2025/12/15 13:27:48 [COMMAND]: ./diskput test-2.img Makefile /diskputTarget
+2025/12/15 13:27:48 
+2025/12/15 13:27:48 
+2025/12/15 13:27:48 [COMMAND]: ./disklist test-2.img /
+2025/12/15 13:27:48 
+D         0                             . 2024/11/20 19:57:09
+D         0                       sub_Dir 2024/11/20 19:57:20
+F        16                      test.txt 2024/11/20 19:57:37
+F     31128                       cat.jpg 2024/11/20 19:57:54
+F       369                 diskputTarget 2025/12/15 00:49:01
+2025/12/15 13:27:48 Do you want to award mark for this test? (y/n or input a floating number between [0, 1.00]): 
+2025/12/15 13:27:49 mark received: y
+2025/12/15 13:27:49 [COMMAND]: ./diskget test-2.img /diskputTarget diskputTarget.copy2
+2025/12/15 13:27:49 
+2025/12/15 13:27:49 [testDiskputAndList] diskget get back file succeed, sha1sum same: d2eb689bb5c48b664de2e65c578421ec153618ce
+2025/12/15 13:27:49 [testDiskputAndList]-2, diskput Makefile to /sub_Dir/diskputTarget
+2025/12/15 13:27:49 [COMMAND]: ./diskput test-2.img Makefile /sub_Dir/diskputTarget
+2025/12/15 13:27:49 
+2025/12/15 13:27:49 
+2025/12/15 13:27:49 [COMMAND]: ./disklist test-2.img /sub_Dir
+2025/12/15 13:27:49 
+F     45535                       201.jpg 2024/11/20 19:55:11
+F        16                      test.txt 2024/11/20 19:57:37
+F       369                 diskputTarget 2025/12/15 00:49:01
+2025/12/15 13:27:49 Do you want to award mark for this test? (y/n or input a floating number between [0, 1.00]): 
+2025/12/15 13:27:51 mark received: y
+2025/12/15 13:27:51 [COMMAND]: ./diskget test-2.img /sub_Dir/diskputTarget subDirDiskputTarget.copy2
+2025/12/15 13:27:51 
+2025/12/15 13:27:51 [testDiskputAndList] diskget get back file succeed, sha1sum same: d2eb689bb5c48b664de2e65c578421ec153618ce
+2025/12/15 13:27:51 ==== Test name: testDiskputAndList, Mark received: (3.00/3.00) , Total: 14.50====
+
+2025/12/15 13:27:52 [testDiskputCreateDir] Testing diskput can create the directory in test image when the target file path directory does not exist, 0.50
+2025/12/15 13:27:52 [COMMAND]: /usr/bin/bash -c cp test_images/test-1.img test_images/test-2.img submissions/leifstbright/p3
+2025/12/15 13:27:52 
+2025/12/15 13:27:52 [testDiskputCreateDir] Found Makefile in testDir
+2025/12/15 13:27:52 [testDiskputCreateDir], diskput Makefile
+2025/12/15 13:27:52 [COMMAND]: ./diskput test-2.img Makefile /Dir2/diskputTarget
+2025/12/15 13:27:52 
+2025/12/15 13:27:52 [COMMAND]: ./disklist test-2.img /Dir2
+2025/12/15 13:27:52 
+F       369                 diskputTarget 2025/12/15 00:49:01
+2025/12/15 13:27:52 Do you want to award mark for this test? (y/n or input a floating number between [0, 0.50]): 
+2025/12/15 13:27:54 mark received: y
+2025/12/15 13:27:54 ==== Test name: testDiskputCreateDir, Mark received: (0.50/0.50) , Total: 15.00====
+
+2025/12/15 13:27:55 
+==== Final Grade: 15.000000====
