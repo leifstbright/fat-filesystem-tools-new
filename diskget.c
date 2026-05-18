@@ -6,7 +6,7 @@
 #include <arpa/inet.h>
 
 
-/* CSC360FS superblock struct */
+/* Superblock struct */
 struct Superblock {
     char system_identifier[8];
     uint16_t block_size;
