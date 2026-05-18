@@ -1,11 +1,24 @@
-P3 Functionality.
+# FAT Filesystem Tools
 
-Part 1. diskinfo.c functions as expected and test matches example output.
+A collection of C utilities for parsing and analyzing FAT-style filesystem images.
 
-Part 2. disklist.c functions as expected and test matches example output.
+## Overview
+This project focuses on low-level filesystem concepts such as disk image parsing,
+directory entries, and file metadata extraction.
 
-Part 3. diskget.c functions as expected and outputs error message correctly. Test works for .txt file as well as cat.jpg picture.
+## Features
+- Parse FAT filesystem headers
+- Read and interpret directory entries
+- Extract file metadata from disk images
 
-Part 4. Diskput.c correctly writes to disk image and sha1sum shows correct when copied back with diskget.c
+## Technologies
+- C
+- Linux
+- File I/O
+
+## Notes
+Originally developed as part of a systems programming course and later cleaned
+and refactored for portfolio use.
+
 
 
