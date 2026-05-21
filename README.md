@@ -16,9 +16,5 @@ directory entries, and file metadata extraction.
 - Linux
 - File I/O
 
-## Notes
-Originally developed as part of a systems programming course and later cleaned
-and refactored for portfolio use.
-
 
 
