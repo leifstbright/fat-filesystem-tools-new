@@ -16,7 +16,7 @@ directory entries, and file metadata extraction.
 - Linux
 - File I/O
 
-# FAT File System Utility Suite
+# FAT File System Running Instructions
 
 A set of command-line utilities in C for reading and writing a custom FAT-based file system image: `diskinfo`, `disklist`, `diskget`, and `diskput`.
 
